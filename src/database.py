@@ -14,12 +14,20 @@ TORTOISE_ORM = {
     },
 }
 
+_ctx = None
+
 
 async def init_db() -> None:
-    await Tortoise.init(config=TORTOISE_ORM)
+    global _ctx
+    _ctx = await Tortoise.init(config=TORTOISE_ORM, _enable_global_fallback=True)
+    await _ctx.__aenter__()
+
     if settings.env == "development":
         await Tortoise.generate_schemas(safe=True)
 
 
 async def close_db() -> None:
-    await Tortoise.close_connections()
+    global _ctx
+    if _ctx:
+        await _ctx.__aexit__(None, None, None)
+        _ctx = None
