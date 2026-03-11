@@ -1,4 +1,4 @@
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, patch
 from uuid import uuid4
 
 import pytest
@@ -34,12 +34,14 @@ def mock_service():
 @pytest.fixture
 async def client(mock_service):
     app.dependency_overrides[get_user_service] = lambda: mock_service
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
-        yield c
+    with patch("src.main.init_db", new=AsyncMock()), patch("src.main.close_db", new=AsyncMock()):
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+            yield c
     app.dependency_overrides.clear()
 
 
 @pytest.fixture
 async def auth_client():
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
-        yield c
+    with patch("src.main.init_db", new=AsyncMock()), patch("src.main.close_db", new=AsyncMock()):
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+            yield c
