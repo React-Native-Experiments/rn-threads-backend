@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from passlib.context import CryptContext
+import bcrypt
 from tortoise.exceptions import DoesNotExist
 from tortoise.expressions import Q
 
@@ -9,7 +9,13 @@ from src.common.exceptions import ConflictError, NotFoundError
 from .models import User
 from .schemas import UserCreate, UserUpdate
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+def _hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode()[:72], bcrypt.gensalt()).decode()
+
+
+def _verify_password(password: str, hashed: str) -> bool:
+    return bcrypt.checkpw(password.encode()[:72], hashed.encode())
 
 
 class UserService:
@@ -44,7 +50,7 @@ class UserService:
         await self._check_conflict(data.username, data.email)
 
         user_data = data.model_dump(exclude={"password"})
-        user_data["hashed_password"] = pwd_context.hash(data.password)
+        user_data["hashed_password"] = _hash_password(data.password)
 
         return await User.create(**user_data)
 
@@ -58,7 +64,7 @@ class UserService:
         update_data = data.model_dump(exclude_unset=True)
 
         if "password" in update_data:
-            update_data["hashed_password"] = pwd_context.hash(update_data.pop("password"))
+            update_data["hashed_password"] = _hash_password(update_data.pop("password"))
 
         await user.update_from_dict(update_data).save()
         return user
