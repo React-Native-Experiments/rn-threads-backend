@@ -17,15 +17,30 @@ class UserService:
         return await User.all()
 
     async def get_by_id(self, user_id: UUID) -> User:
+        """Fetch a user by ID.
+
+        Raises:
+            NotFoundError: User does not exist.
+        """
         return await self._get_by_id(user_id)
 
     async def get_by_email(self, email: str) -> User:
+        """Fetch a user by email.
+
+        Raises:
+            NotFoundError: User with given email does not exist.
+        """
         try:
             return await User.get(email=email)
         except DoesNotExist:
             raise NotFoundError(f"User with email '{email}' not found")
 
     async def create(self, data: UserCreate) -> User:
+        """Create a new user.
+
+        Raises:
+            ConflictError: Email or username already taken.
+        """
         await self._check_conflict(data.username, data.email)
 
         user_data = data.model_dump(exclude={"password"})
@@ -34,6 +49,11 @@ class UserService:
         return await User.create(**user_data)
 
     async def update(self, user_id: UUID, data: UserUpdate) -> User:
+        """Update a user's fields. Only fields present in data are modified.
+
+        Raises:
+            NotFoundError: User does not exist.
+        """
         user = await self._get_by_id(user_id)
         update_data = data.model_dump(exclude_unset=True)
 
@@ -44,6 +64,11 @@ class UserService:
         return user
 
     async def delete(self, user_id: UUID) -> None:
+        """Delete a user.
+
+        Raises:
+            NotFoundError: User does not exist.
+        """
         user = await self._get_by_id(user_id)
         await user.delete()
 
