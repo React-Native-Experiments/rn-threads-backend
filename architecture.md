@@ -7,22 +7,23 @@ This project follows a **feature-based architecture**, inspired by NestJS. Inste
 ```
 threads-backend/
 ├── src/
-│   ├── main.py                 # Application entry point (FastAPI app init)
-│   ├── config.py               # Global configuration (env vars)
-│   ├── database.py             # Database connection & session management
-│   ├── common/                 # Shared utilities, exceptions, middleware
+│   ├── main.py                 # Application entry point (FastAPI app initialization)
+│   ├── config.py               # Global configuration (environment variables)
+│   ├── database.py             # Database initialization (Tortoise setup)
+│
+│   ├── common/                 # Shared cross-feature utilities
 │   │   ├── exceptions.py
 │   │   ├── dependencies.py
 │   │   └── utils.py
 │   │
 │   ├── users/                  # [Feature] User Management
-│   │   ├── router.py           # API Routes (Controllers)
-│   │   ├── service.py          # Business Logic
-│   │   ├── schemas.py          # Pydantic Models (DTOs)
-│   │   ├── models.py           # Database Models (SQLAlchemy/Tortoise/etc)
+│   │   ├── router.py           # HTTP routes (API layer)
+│   │   ├── service.py          # Business logic
+│   │   ├── schemas.py          # Pydantic request/response models
+│   │   ├── models.py           # Database models (Tortoise ORM)
 │   │   └── dependencies.py     # Feature-specific dependencies
 │   │
-│   ├── threads/                # [Feature] Threads/Posts
+│   ├── threads/                # [Feature] Threads / Posts
 │   │   ├── router.py
 │   │   ├── service.py
 │   │   ├── schemas.py
@@ -30,14 +31,14 @@ threads-backend/
 │   │
 │   └── ... (other features)
 │
-├── tests/                      # Tests mirroring src structure
+├── tests/                      # Tests mirror the src structure
 │   ├── users/
 │   ├── threads/
 │   └── conftest.py
 │
-├── pyproject.toml              # Dependencies & Tool Config
-├── uv.lock                     # Dependency Lockfile
-└── Makefile                    # Task runner
+├── pyproject.toml              # Dependencies and tool configuration
+├── uv.lock                     # Dependency lockfile
+└── Makefile                    # Project tasks
 ```
 
 ## Core Principles
@@ -50,3 +51,21 @@ threads-backend/
     *   **Models (`models.py`)**: Database entities.
 3.  **Dependency Injection**: Use FastAPI's `Depends` for injecting services, database sessions, and configuration into routers.
 4.  **Centralized Configuration**: All environment variables and config settings reside in `config.py`.
+
+## Notes
+
+Active Record models already contain query and persistence methods such as:
+
+Repositories are typically useful when using **Data Mapper ORMs** such as SQLAlchemy.
+
+However, this project uses **Tortoise ORM**, which follows the **Active Record pattern**.
+
+Active Record models already contain query and persistence methods such as:
+
+```
+User.get(...)
+User.filter(...)
+User.create(...)
+```
+
+Adding repositories on top of this usually results in unnecessary wrapper functions.
