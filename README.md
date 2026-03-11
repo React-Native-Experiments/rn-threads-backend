@@ -30,6 +30,18 @@ API docs available at `http://localhost:8000/docs`
 | `make migrate` | Generate a migration    |
 | `make upgrade` | Apply pending migrations|
 
+## Routes
+
+| Method | Path | Description | Auth |
+|---|---|---|---|
+| `POST` | `/auth/register` | Register new user | Public |
+| `POST` | `/auth/login` | Login and get token | Public |
+| `GET` | `/user` | List all users | Public |
+| `GET` | `/user/{id}` | Get user profile | Public |
+| `GET` | `/me` | Get current user | Bearer |
+| `PATCH` | `/me` | Update current user | Bearer |
+| `DELETE` | `/me` | Delete current user | Bearer |
+
 ## Architecture
 
 See [architecture.md](architecture.md).
