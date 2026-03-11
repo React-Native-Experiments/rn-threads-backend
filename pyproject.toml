@@ -10,6 +10,7 @@ dependencies = [
     "passlib[bcrypt]>=1.7.4",
     "pydantic-settings>=2.13.1",
     "pydantic[email]>=2.12.5",
+    "python-jose[cryptography]>=3.5.0",
     "tomlkit>=0.14.0",
     "tortoise-orm>=1.1.6",
     "uvicorn>=0.41.0",
