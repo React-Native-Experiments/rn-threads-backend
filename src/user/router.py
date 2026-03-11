@@ -21,7 +21,7 @@ async def get_user(user_id: UUID, service: UserService = Depends(get_user_servic
 
 @router.post("/", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 async def create_user(data: UserCreate, service: UserService = Depends(get_user_service)):
-    return await service.create(data)
+    return await service.create(data)  # TODO: return 201
 
 
 @router.patch("/{user_id}", response_model=UserResponse)
