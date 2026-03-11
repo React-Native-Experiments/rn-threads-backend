@@ -9,7 +9,7 @@ from .service import UserService
 router = APIRouter(prefix="/user", tags=["user"])
 
 
-@router.get("/", response_model=list[UserResponse])
+@router.get("", response_model=list[UserResponse])
 async def list_users(service: UserService = Depends(get_user_service)):
     return await service.get_all()
 
