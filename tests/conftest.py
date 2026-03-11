@@ -5,7 +5,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 from src.main import app
-from src.users.dependencies import get_user_service
+from src.user.dependencies import get_user_service
 
 
 @pytest.fixture
